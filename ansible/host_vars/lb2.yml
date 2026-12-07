@@ -1,0 +1,4 @@
+---
+keepalived_router_id: lb2
+keepalived_state: BACKUP
+keepalived_priority: 100

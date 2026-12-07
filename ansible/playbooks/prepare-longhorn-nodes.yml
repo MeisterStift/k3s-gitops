@@ -1,0 +1,32 @@
+---
+- name: Longhorn-Voraussetzungen auf K3s-Nodes sicherstellen
+  hosts: k3s_nodes
+  gather_facts: true
+  become: true
+
+  tasks:
+    - name: Benötigte Pakete installieren
+      ansible.builtin.package:
+        name:
+          - open-iscsi
+          - nfs-client
+        state: present
+
+    - name: iSCSI-Dienst aktivieren und starten
+      ansible.builtin.systemd_service:
+        name: iscsid
+        enabled: true
+        state: started
+
+    - name: Prüfen, ob iscsiadm vorhanden ist
+      ansible.builtin.stat:
+        path: /usr/sbin/iscsiadm
+      register: iscsiadm_file
+
+    - name: Vorhandenes iscsiadm bestätigen
+      ansible.builtin.assert:
+        that:
+          - iscsiadm_file.stat.exists
+          - iscsiadm_file.stat.executable
+        fail_msg: "iscsiadm fehlt oder ist nicht ausführbar auf {{ inventory_hostname }}"
+        success_msg: "iscsiadm ist auf {{ inventory_hostname }} vorhanden und ausführbar"

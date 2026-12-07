@@ -1,0 +1,19 @@
+---
+- name: Test-Loadbalancer lokal rendern
+  hosts: loadbalancer_test
+  gather_facts: false
+
+  tasks:
+    - name: Keepalived-Konfiguration lokal rendern
+      ansible.builtin.template:
+        src: "{{ playbook_dir }}/../roles/loadbalancer/templates/keepalived.conf.j2"
+        dest: "/tmp/{{ inventory_hostname }}-keepalived.conf"
+        mode: "0600"
+      delegate_to: localhost
+
+    - name: HAProxy-Konfiguration lokal rendern
+      ansible.builtin.template:
+        src: "{{ playbook_dir }}/../roles/loadbalancer/templates/haproxy.cfg.j2"
+        dest: "/tmp/{{ inventory_hostname }}-haproxy.cfg"
+        mode: "0640"
+      delegate_to: localhost

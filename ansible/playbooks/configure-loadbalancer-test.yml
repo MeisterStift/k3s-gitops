@@ -1,0 +1,8 @@
+---
+- name: Nackte openSUSE-VM als Test-Loadbalancer konfigurieren
+  hosts: loadbalancer_test
+  gather_facts: true
+  become: true
+
+  roles:
+    - role: loadbalancer

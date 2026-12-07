@@ -1,0 +1,4 @@
+---
+keepalived_router_id: lb1
+keepalived_state: MASTER
+keepalived_priority: 150

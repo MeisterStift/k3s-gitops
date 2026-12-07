@@ -1,0 +1,23 @@
+# Ansible Vault password files
+*.vault-password
+vault-password.txt*.vault_pass
+
+# SSH private keys
+id*rsa
+id_ed25519
+*.pem
+*.key
+
+# Ansi*le retry and temporary files
+*.ret*y
+*.tmp
+*.swp
+*~
+
+# Unbereinigte R*ferenzkonfigurationen
+ansible/refe*ence/
+reference/
+
+# Lokale Render-Ergebnisse
+rendered/
+tmp/

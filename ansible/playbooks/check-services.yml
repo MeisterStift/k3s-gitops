@@ -1,0 +1,77 @@
+---
+- name: K3s-Server prüfen
+  hosts: k3s_servers
+  gather_facts: false
+  become: true
+
+  tasks:
+    - name: Status von K3s abfragen
+      ansible.builtin.command:
+        cmd: systemctl is-active k3s
+      register: k3s_status
+      changed_when: false
+      failed_when: false
+
+    - name: K3s-Status ausgeben
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }}: k3s ist {{ k3s_status.stdout }}"
+
+- name: K3s-Agents prüfen
+  hosts: k3s_agents
+  gather_facts: false
+  become: true
+
+  tasks:
+    - name: Status des K3s-Agenten abfragen
+      ansible.builtin.command:
+        cmd: systemctl is-active k3s-agent
+      register: agent_status
+      changed_when: false
+      failed_when: false
+
+    - name: Agent-Status ausgeben
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }}: k3s-agent ist {{ agent_status.stdout }}"
+
+- name: Loadbalancer prüfen
+  hosts: loadbalancers
+  gather_facts: false
+  become: true
+
+  tasks:
+    - name: HAProxy-Status abfragen
+      ansible.builtin.command:
+        cmd: systemctl is-active haproxy
+      register: haproxy_status
+      changed_when: false
+      failed_when: false
+
+    - name: Keepalived-Status abfragen
+      ansible.builtin.command:
+        cmd: systemctl is-active keepalived
+      register: keepalived_status
+      changed_when: false
+      failed_when: false
+
+    - name: Loadbalancer-Status ausgeben
+      ansible.builtin.debug:
+        msg:
+          - "{{ inventory_hostname }}: HAProxy ist {{ haproxy_status.stdout }}"
+          - "{{ inventory_hostname }}: Keepalived ist {{ keepalived_status.stdout }}"
+
+- name: Longhorn-Voraussetzungen prüfen
+  hosts: k3s_nodes
+  gather_facts: false
+  become: true
+
+  tasks:
+    - name: iSCSI-Status abfragen
+      ansible.builtin.command:
+        cmd: systemctl is-active iscsid
+      register: iscsid_status
+      changed_when: false
+      failed_when: false
+
+    - name: iSCSI-Status ausgeben
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }}: iscsid ist {{ iscsid_status.stdout }}"

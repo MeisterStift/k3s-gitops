@@ -1,0 +1,20 @@
+---
+- name: HAProxy-Konfiguration lokal rendern
+  hosts: loadbalancers
+  gather_facts: false
+
+  tasks:
+    - name: Ausgabeordner anlegen
+      ansible.builtin.file:
+        path: /tmp/haproxy-rendered
+        state: directory
+        mode: "0755"
+      delegate_to: localhost
+      run_once: true
+
+    - name: HAProxy-Konfiguration je Loadbalancer rendern
+      ansible.builtin.template:
+        src: "{{ playbook_dir }}/../roles/loadbalancer/templates/haproxy.cfg.j2"
+        dest: "/tmp/haproxy-rendered/{{ inventory_hostname }}.cfg"
+        mode: "0600"
+      delegate_to: localhost

@@ -1,0 +1,7 @@
+---
+keepalived_router_id: LBTEST
+keepalived_state: MASTER
+keepalived_priority: 90
+
+keepalived_interface: enp0s8
+keepalived_virtual_ip: 192.168.56.116/24

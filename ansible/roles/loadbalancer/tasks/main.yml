@@ -1,0 +1,81 @@
+---
+- name: Loadbalancer-Pakete installieren
+  ansible.builtin.package:
+    name:
+      - haproxy
+      - keepalived
+    state: present
+
+- name: Firewalld aktivieren und starten
+  ansible.builtin.systemd_service:
+    name: firewalld
+    enabled: true
+    state: started
+
+- name: Benötigte TCP-Ports dauerhaft freigeben
+  ansible.posix.firewalld:
+    zone: "{{ loadbalancer_firewall_zone }}"
+    port: "{{ item }}/tcp"
+    permanent: true
+    immediate: true
+    state: enabled
+  loop: "{{ loadbalancer_firewall_tcp_ports }}"
+
+- name: VRRP dauerhaft in Firewalld erlauben
+  ansible.posix.firewalld:
+    zone: "{{ loadbalancer_firewall_zone }}"
+    rich_rule: 'rule protocol value="vrrp" accept'
+    permanent: true
+    immediate: true
+    state: enabled
+
+- name: HAProxy-Konfigurationsverzeichnis sicherstellen
+  ansible.builtin.file:
+    path: /etc/haproxy
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Keepalived-Konfigurationsverzeichnis sicherstellen
+  ansible.builtin.file:
+    path: /etc/keepalived
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: HAProxy-Konfiguration ausrollen
+  ansible.builtin.template:
+    src: haproxy.cfg.j2
+    dest: /etc/haproxy/haproxy.cfg
+    owner: root
+    group: root
+    mode: "0640"
+    backup: true
+    validate: "/usr/sbin/haproxy -c -f %s"
+  notify:
+    - HAProxy neu laden
+
+- name: Keepalived-Konfiguration ausrollen
+  ansible.builtin.template:
+    src: keepalived.conf.j2
+    dest: /etc/keepalived/keepalived.conf
+    owner: root
+    group: root
+    mode: "0600"
+    backup: true
+  notify:
+    - Keepalived neu starten
+
+- name: HAProxy aktivieren und starten
+  ansible.builtin.systemd_service:
+    name: haproxy
+    enabled: true
+    state: started
+
+- name: Keepalived aktivieren und starten
+  ansible.builtin.systemd_service:
+    name: keepalived
+    enabled: true
+    state: started

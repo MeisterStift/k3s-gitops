@@ -1,0 +1,36 @@
+---
+- name: Zustand des K3s-Labs erfassen
+  hosts: all
+  gather_facts: true
+  become: false
+
+  tasks:
+    - name: Systemübersicht ausgeben
+      ansible.builtin.debug:
+        msg:
+          - "Host: {{ inventory_hostname }}"
+          - "System-Hostname: {{ ansible_hostname }}"
+          - "Betriebssystem: {{ ansible_distribution }} {{ ansible_distribution_version }}"
+          - "CPU-Kerne: {{ ansible_processor_vcpus }}"
+          - "RAM gesamt: {{ (ansible_memtotal_mb / 1024) | round(1) }} GiB"
+          - "IPv4-Adressen: {{ ansible_all_ipv4_addresses | join(', ') }}"
+
+    - name: Root-Dateisystem prüfen
+      ansible.builtin.command:
+        cmd: df -h /
+      register: root_disk
+      changed_when: false
+
+    - name: Root-Dateisystem ausgeben
+      ansible.builtin.debug:
+        var: root_disk.stdout_lines
+
+    - name: Laufzeit und Load Average prüfen
+      ansible.builtin.command:
+        cmd: uptime
+      register: uptime_result
+      changed_when: false
+
+    - name: Laufzeit ausgeben
+      ansible.builtin.debug:
+        var: uptime_result.stdout

@@ -1,0 +1,21 @@
+# Ansible-Automatisierung für das K3s-Lab
+
+## Zweck
+
+Die Rolle `loadbalancer` provisioniert eine openSUSE-VM aus
+HAProxy-/Keepalived-Loadbalancer*
+
+## Voraussetzungen
+
+- openSUSE
+-*Python 3
+- SSH-Zugang
+- sudo-Berechtigung
+- Host-Only-Netzwerkinterface
+- Ansible auf dem Control-Node
+-*Collection `ansible.posix`
+
+## Installation der Collection
+
+```bash
+ansible-galaxy collection install ansible.posix

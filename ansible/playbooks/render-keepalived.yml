@@ -1,0 +1,20 @@
+---
+- name: Keepalived-Konfiguration lokal rendern
+  hosts: loadbalancers
+  gather_facts: false
+
+  tasks:
+    - name: Ausgabeordner anlegen
+      ansible.builtin.file:
+        path: /tmp/keepalived-rendered
+        state: directory
+        mode: "0755"
+      delegate_to: localhost
+      run_once: true
+
+    - name: Keepalived-Konfiguration je Loadbalancer rendern
+      ansible.builtin.template:
+        src: "{{ playbook_dir }}/../roles/loadbalancer/templates/keepalived.conf.j2"
+        dest: "/tmp/keepalived-rendered/{{ inventory_hostname }}.conf"
+        mode: "0600"
+      delegate_to: localhost
