@@ -7,7 +7,7 @@ spec:
   project: default
 
   source:
-    repoURL: https://github.com/<DEIN-BENUTZERNAME>/k3s-gitops.git
+    repoURL: https://github.com/MeisterStift/k3s-gitops.git
     targetRevision: main
     path: apps/cpu-load
 
