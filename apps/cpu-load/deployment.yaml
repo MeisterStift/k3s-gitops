@@ -4,7 +4,7 @@ metadata:
   name: cpu-load
   namespace: load-test
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: cpu-load
